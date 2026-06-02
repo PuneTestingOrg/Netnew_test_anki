@@ -1,75 +1,121 @@
-This is a "Vulnerable" Web Application developed by Cyber Security and Privacy Foundation(www.cysecurity.org). This app is intended for the Java Programmers and other people who wish to learn about Web application vulnerabilities and write secure code.
-
-**The full course content is now available on Github for free:**
-
-https://github.com/CSPF-Founder/JavaSecurityCourse
-
-
-**The full course on Hacking and Securing Web Java Programs is available in** 
-
-https://www.udemy.com/hacking-securing-java-web-programming/
-
-**Warning**: Don't run this app in Your Main Machine or in  an online server.  Install it in Vitual Machine.
-
+# sca-codeinsight-reports-project-vulnerabilities
  
-How to Use/Setup ?
--------------
+The `sca-codeinsight-reports-project-vulnerability` repository is a example report for Revenera's Code Insight product. This report allows a user to get a project level view based on the vulnerabilities associated to the inventory items within the project.  This report will take into account any child projects (recursively) and roll up the associated vulnerability information on a project as well as an application basis.  A display a hierarchy chart of the project structure is also provided.
 
-**Method 1.Super Very Easiest Method: Docker**
-  The easiest way to use Java Vulnerable is using Docker which set up everything for you with 1 command line
+Vulnerabilities can be ignored within the report by using custom invnetory field named `Vulnerability Ignore List`.  Any vulnerability listed within this inventory field will not be included within the report artifacts.
 
-  Steps:
+This repository utilizes the following via CDN for the creation of the report artifacts.
 
-     1. Install Docker: https://docs.docker.com/engine/installation/ 
-     2. Install docker-compose: https://docs.docker.com/compose/install/
-     3. Inside this directory, run `sudo docker-compose up` and wait untill everything is configured for you.
-     4. In your Browser, go to "http://localhost:8080/JavaVulnerableLab/install.jsp
-     5. Change the JDBC URL from jdbc:mysql://localhost:3306 to jdbc:mysql://mysql:3306
-     6. Click the Install Button
-     7. Enjoy :)
+-  [Bootstrap](https://getbootstrap.com/)
+-  [DataTables](https://datatables.net/)
+-  [chart.js](https://www.chartjs.org/)
+-  [jsTree](https://www.jstree.com/)
+
+## Prerequisites
 
 
-**Method 2.Very Easiest Method : VirtualBox VM**
-  The second most easiest way to use Java Vulnerable is using the VirtualBox VM which has everything set up and ready to use. 
-  
-  Steps:
-      
-      1. Install the VirtualBox : https://www.virtualbox.org/wiki/Downloads
-      2. Download the VM Image from here : http://sourceforge.net/projects/javavulnerablelab/files/v0.1/JavaVulnerableLab.ova/download
-      3. Import the JavaVulnerable.ova into VirtualBox.
-      4. Change the Network Settings to Host-Only Network 
-      5. Start the Machine and Log into the Machine( Credentials; username: root password: cspf) 
-      6. Start Tomcat by entering "service tomcat start" in the Terminal
-      7. Start mysql by entering "service mysql start" in the Terminal
-      8. Find the IP Address of Machine
-      9. In your Browser, go to "http://[IP_ADDRESS_OF_VM]:8080/JavaVulnerableLab/install.jsp 
-      10. Click the Install Button
-      11. Enjoy :)
-      
-**Method 3.Easiest Method : Standalone Web Application**
-  In this mehtod, you will be running an executable "JAR" file which runs the application with an embedded Apache Tomcat. 
+**Code Insight Release Requirements**
+
+|Repository Tag | Minimum Code Insight Release |
+|--|--|
+|1.0.x |2020R3 |
+|1.1.x |2020R4 |
+|2.0.x |2020R4 |
+|2.1.x |2021R1 |
+|3.0.x |2021R2 |
+|3.1.x |2021R4 |
+
+**Repository Cloning**
+
+This repository should be cloned directly into the **$CODEINSIGHT_INSTALLDIR/custom_report_scripts** directory. If no prior custom reports has been installed, this directory will need to be created prior to cloning.
+
+**Submodule Repositories**
+
+This repository contains two submodule repositories for code that is used across multiple projects.  There are two options for cloning this repository and ensuring that the required submodules are also installed.
+
+Clone the report repository use the recursive option to automatically pull in the required submodules
+
+	git clone --recursive
+
+ Alternatively clone the report repository and then clone the submodules separately by entering the cloned directory and then pulling down the necessary submodules code via   
+
+	git submodule init
+
+	git submodule update
+
+**Python Requirements**
+
+The required python modules can be installed with the use of the [requirements.txt](requirements.txt) file which can be loaded via.
+
+	pip install -r requirements.txt
+
+## Configuration and Report Registration
  
-    Steps:
-    
-        1. Install JDK
-        2. Download Executable Jar from here: http://sourceforge.net/projects/javavulnerablelab/files/v0.2/JavaVulnerableLab.jar/download
-        3. Double Click the JavaVulnerable.jar to run( if double click is not working, run this command "java -jar JavaVulnerable.jar" in your Terminal or CMD)
-        4. In your Browser, go to "http://localhost:8080/JavaVulnerableLab/install.jsp 
-        5. Click the Install Button
-        
-**Method 4. Using War file:**
-  This is a NORMAL method to deploy the WAR file. 
-  
-  Steps:
-  
-       1. Install Apache Tomcat server
-       2. Go to http://[Tomcat_INSTALLED_IP]:8080/manager/  (make sure you have modified tomcat-users.xml file of the tomcat to allow the manager).
-       3. Download our WAR file from here: https://sourceforge.net/projects/javavulnerablelab/files/latest/JavaVulnerableLab.war/download
-       4. Deploy the WAR in Apache Tomcat manager.
-       5. Go to http://[Tomcat_INSTALLED_IP]:8080/JavaVulnerableLab/install.jsp 
-       6. Click the Install Button
-       
+For registration purposes the file **server_properties.json** should be created and located in the **$CODEINSIGHT_INSTALLDIR/custom_report_scripts/** directory.  This file contains a json with information required to register the report within Code Insight as shown  here:
 
-Get the VulnerableSpring Project from here:
-https://github.com/CSPF-Founder/VulnerableSpring
+>     {
+>         "core.server.url": "http://localhost:8888" ,
+>         "core.server.token" : "Admin authorization token from Code Insight"
+>     }
 
+The value for core.server.url is also used within [create_report.py](create_report.py) for any project or inventory based links back to the Code Insight server within a generated report.
+
+If the common **server_properties.json** files is not used then the information the the following files will need to be updated:
+
+[registration.py](registration.py)  -  Update the **baseURL** and **adminAuthToken** values. These settings allow the report itself to be registered on the Code Insight server.
+
+[create_report.py](create_report.py)  -  Update the **baseURL** value. This URL is used for links within the reports.
+
+Report option default values can also be specified in [registration_config.json](registration_config.json).
+
+### Registering the Report
+
+Prior to being able to call the script directly from within Code Insight it must be registered. The [registration.py](registration.py) file can be used to directly register the report once the contents of this repository have been added to the custom_report_script folder at the base Code Insight installation directory.
+
+To register this report:
+
+	python registration.py -reg
+
+To unregister this report:
+	
+	python registration.py -unreg
+
+To update this report configuration:
+	
+	python registration.py -update
+
+## Usage
+
+This report is executed directly from within Revenera's Code Insight product. From the project reports tab of each Code Insight project it is possible to *generate* the **Project Vulnerability Report** via the Custom Report Framework.
+
+The following report options can be set once the report generation has been initiated:
+
+- Including child projects (True/False) - Determine if child project data will be included or not.
+- CVSS Version - (2.0/3.x) - Specify which CVSS version for vulnerability data.
+- Include associated file (True/False) - Include files assocaited with inventory item containing vulnerability
+
+The generated reports will utilize the following Inventory Custom Field if available
+- Vulnerability Ignore List
+
+CVE values entered into this field will be removed from the results of the **Project Vulnerability Report**
+
+
+The Code Insight Custom Report Framework will provide the following to the custom report when initiated:
+
+- Project ID
+- Report ID
+- Authorization Token
+
+For this example report these three items are passed on to a batch or sh file which will in turn execute a python script. This script will then:
+
+- Collect data for the report via REST API using the Project ID and Authorization Token
+- Take this collected data and generate an html as well as an xlsx file with details about the project inventory
+- The html files will be marked as the *"viewable"* file
+- A zip file will be created containing the html and xlsx files which will be the *"downloadable"* file.
+- Create a zip file with the viewable file and the downloadable file
+- Upload this combined zip file to Code Insight via REST API
+- Delete the report artifacts that were created as the script ran
+
+## License
+
+[MIT](LICENSE.TXT)
